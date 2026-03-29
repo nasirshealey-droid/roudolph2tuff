@@ -1,0 +1,212 @@
+--// Roudolph Hub V14 (Full Upgrade)
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local CoreGui = game:GetService("CoreGui")
+
+--========================
+-- PREVENT DUPLICATES
+--========================
+if CoreGui:FindFirstChild("RoudolphHub") then
+    CoreGui.RoudolphHub:Destroy()
+end
+
+--========================
+-- SETTINGS
+--========================
+local SettingsFile = "RoudolphSettings.json"
+
+local Settings = {
+    UISize = "Normal"
+}
+
+pcall(function()
+    if isfile and isfile(SettingsFile) then
+        Settings = HttpService:JSONDecode(readfile(SettingsFile))
+    end
+end)
+
+local function SaveSettings()
+    pcall(function()
+        if writefile then
+            writefile(SettingsFile, HttpService:JSONEncode(Settings))
+        end
+    end)
+end
+
+--========================
+-- UI
+--========================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RoudolphHub"
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Position = UDim2.new(0.5,-210,0.5,-130)
+MainFrame.Size = UDim2.new(0,420,0,260)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18,18,18)
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0,10)
+
+--========================
+-- TITLE BAR
+--========================
+local TitleBar = Instance.new("Frame", MainFrame)
+TitleBar.Size = UDim2.new(1,0,0,40)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+local Title = Instance.new("TextLabel", TitleBar)
+Title.Size = UDim2.new(1,0,1,0)
+Title.Text = "Roudolph(Hub)"
+Title.TextScaled = true
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(0,170,255)
+
+-- Dragging
+local dragging, startPos, startInput
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        startInput = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging then
+        local delta = input.Position - startInput
+        MainFrame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+--========================
+-- EXECUTE BUTTON
+--========================
+local LoadBtn = Instance.new("TextButton", MainFrame)
+LoadBtn.Size = UDim2.new(0.6,0,0,50)
+LoadBtn.Position = UDim2.new(0.2,0,0.35,0)
+LoadBtn.Text = "Execute Script"
+LoadBtn.TextScaled = true
+LoadBtn.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", LoadBtn).CornerRadius = UDim.new(0,8)
+
+-- 🌈 Rainbow loop
+task.spawn(function()
+    local hue = 0
+    while LoadBtn.Parent do
+        hue = (hue + 0.01) % 1
+        LoadBtn.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
+        task.wait(0.03)
+    end
+end)
+
+--========================
+-- SETTINGS BUTTON
+--========================
+local SettingsBtn = Instance.new("TextButton", MainFrame)
+SettingsBtn.Size = UDim2.new(0.3,0,0,35)
+SettingsBtn.Position = UDim2.new(0.05,0,0.8,0)
+SettingsBtn.Text = "Settings"
+SettingsBtn.TextScaled = true
+SettingsBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+SettingsBtn.TextColor3 = Color3.new(1,1,1)
+
+local SettingsFrame = Instance.new("Frame", MainFrame)
+SettingsFrame.Size = UDim2.new(1,0,1,0)
+SettingsFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+SettingsFrame.Visible = false
+
+SettingsBtn.MouseButton1Click:Connect(function()
+    SettingsFrame.Visible = not SettingsFrame.Visible
+end)
+
+--========================
+-- EXECUTE FUNCTION
+--========================
+LoadBtn.MouseButton1Click:Connect(function()
+
+    LoadBtn.Active = false
+    LoadBtn.Text = "Launching..."
+
+    SettingsFrame.Visible = false
+    SettingsBtn.Visible = false
+
+    -- Flash
+    local flash = Instance.new("Frame", MainFrame)
+    flash.Size = UDim2.new(1,0,1,0)
+    flash.BackgroundColor3 = Color3.new(1,1,1)
+    flash.BackgroundTransparency = 1
+
+    TweenService:Create(flash, TweenInfo.new(0.2), {
+        BackgroundTransparency = 0.4
+    }):Play()
+
+    task.wait(0.1)
+
+    TweenService:Create(flash, TweenInfo.new(0.4), {
+        BackgroundTransparency = 1
+    }):Play()
+
+    -- Fade out
+    TweenService:Create(MainFrame, TweenInfo.new(0.5), {
+        Position = MainFrame.Position + UDim2.new(0,0,0.3,0),
+        BackgroundTransparency = 1
+    }):Play()
+
+    for _,v in pairs(MainFrame:GetDescendants()) do
+        if v:IsA("TextLabel") or v:IsA("TextButton") then
+            TweenService:Create(v, TweenInfo.new(0.4), {
+                TextTransparency = 1,
+                BackgroundTransparency = 1
+            }):Play()
+        end
+    end
+
+    task.wait(0.5)
+
+    ScreenGui:Destroy()
+
+    --========================
+    -- LOAD + MODIFY SCRIPT
+    --========================
+    local src = game:HttpGet("https://basedbin.fly.dev/yjMLrY", true)
+
+    -- 🔄 Rename script branding
+    src = src:gsub("Roxy Hub", "Roudolph2Tuff")
+    src = src:gsub("ROXY HUB", "ROUDOLPH2TUFF")
+    src = src:gsub("[Rr]oxy", "Roudolph2Tuff")
+
+    loadstring(src)()
+end)
+
+--========================
+-- CLOSE BUTTON
+--========================
+local CloseBtn = Instance.new("TextButton", TitleBar)
+CloseBtn.Size = UDim2.new(0,40,1,0)
+CloseBtn.Position = UDim2.new(1,-40,0,0)
+CloseBtn.Text = "X"
+CloseBtn.TextScaled = true
+CloseBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    TweenService:Create(MainFrame, TweenInfo.new(0.3), {
+        BackgroundTransparency = 1
+    }):Play()
+    task.wait(0.3)
+    ScreenGui:Destroy()
+end)
